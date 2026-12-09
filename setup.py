@@ -7,7 +7,7 @@ def readme():
 
 setup(
     name='razorpay.alohomora',
-    version='0.5.0',
+    version='0.6.0',
     description='Secret distribution tool, written as a wrapper on credstash',
     url='https://github.com/razorpay/alohomora',
     author='Team Razorpay',
