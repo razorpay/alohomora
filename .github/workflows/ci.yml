@@ -3,13 +3,12 @@ on: [ push ]
 jobs:
   tests:
     runs-on: ubuntu-latest # nosemgrep : semgrep.dev/s/swati31196:github_provided_runner
-    continue-on-error: true
     name: Tests
-    # Only supported versions are supported: https://endoflife.date/python
-    # But tests are run on more.
+    # Versions the runner image still offers: https://endoflife.date/python
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.7", "3.8", "3.9", "3.10"]
+        python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-python@v4
@@ -17,8 +16,8 @@ jobs:
           python-version: ${{matrix.python}}
       - name: Install Dependencies
         run: |
-          pip install -U setuptools pip
-          python setup.py clean --all
-          python setup.py install
+          pip install -U pip
+          pip install . pytest
       - name: Run Tests
-        run: python setup.py test
+        # "setup.py test" is gone from current setuptools
+        run: python -m pytest tests
