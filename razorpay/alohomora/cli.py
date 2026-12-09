@@ -24,6 +24,10 @@ class FileMode(click.ParamType):
         if mode < 0 or mode > 0o777:
             self.fail('%s is not between 000 and 777' % value, param, ctx)
 
+        if mode & 0o022:
+            self.fail('%s lets the group or everyone write to the file'
+                      % value, param, ctx)
+
         return mode
 
 
@@ -113,7 +117,7 @@ def store(region, env, args):
 @click.option('--mode', type=FileMode(), default=DEFAULT_FILE_MODE,
               help='Permissions of the rendered files, in octal. '
                    'Default 600: only the user running alohomora can read '
-                   'them.')
+                   'them. Group- or world-writable modes are refused.')
 @click.argument('files', type=click.File('r', encoding='utf-8'), nargs=-1)
 @cli.command('cast', short_help='Render a ansible jinja template file')
 def cast(app, env, region, output, files, mock, mode):

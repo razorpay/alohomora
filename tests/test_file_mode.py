@@ -176,3 +176,41 @@ class TestWriteFile(unittest.TestCase):
                 module.write_file(self.path, 'new')
 
         assert 'old' == self.read()
+
+    def test_interrupted_write_leaves_no_temporary_file(self):
+        self.write_old()
+
+        with mock.patch.object(module.os, 'rename',
+                               side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                module.write_file(self.path, 'new secret')
+
+        assert 'old' == self.read()
+        assert ['vault'] == os.listdir(self.folder)
+
+    def test_pre_created_file_keeps_its_group(self):
+        groups = [g for g in os.getgroups() if g != os.getegid()]
+        if not groups:
+            self.skipTest('needs a second group')
+        self.write_old()
+        os.chown(self.path, -1, groups[0])
+
+        module.write_file(self.path, 'new secret', 0o640)
+
+        assert groups[0] == os.stat(self.path).st_gid
+        assert 0o640 == mode_of(self.path)
+
+
+class TestStoreHint(unittest.TestCase):
+    def test_existing_key_hint_does_not_put_the_secret_in_an_argument(self):
+        error = Exception()
+        error.response = {
+            'Error': {'Code': 'ConditionalCheckFailedException'}}
+
+        with mock.patch.object(module.credstash, 'putSecret',
+                               side_effect=error):
+            msg = Alohomora('prod', 'birdie').store('db_password', 's3cret')
+
+        assert 'put -a db_password -\n' in msg
+        assert '[secret]' not in msg
+        assert 's3cret' not in msg

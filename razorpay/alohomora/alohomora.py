@@ -44,7 +44,8 @@ def write_file(path, contents, mode=DEFAULT_FILE_MODE):
             os.fchmod(fd, mode)
             f.write(contents)
         os.rename(tmp_path, path)
-    except Exception:
+    except BaseException:
+        # Also on Ctrl-C: a half-written copy of the secrets must not stay
         os.remove(tmp_path)
         raise
 
@@ -148,7 +149,8 @@ class Alohomora(object):
                     == "ConditionalCheckFailedException"):
                 msg = ("store command failed\n"
                        "Please try the command: credstash -r {0}"
-                       " -t {1} put -a {2} [secret]"
+                       " -t {1} put -a {2} -\n"
+                       "and give the secret on stdin, not as an argument"
                        ).format(self.region, self.make_table_name(), key)
         finally:
             return msg

@@ -147,7 +147,7 @@ class TestCastMode(unittest.TestCase):
         assert 0o644 == self.mode()
 
     def test_bad_mode_is_refused(self):
-        for bad in ('rw', '999', '1777'):
+        for bad in ('rw', '999', '1777', '660', '602', '666', '777'):
             result = self.cast('--mode', bad)
 
             assert 0 != result.exit_code, bad
